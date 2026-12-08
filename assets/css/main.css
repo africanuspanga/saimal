@@ -990,3 +990,6 @@ main { display: block; }
   #map .tzmap__legend { justify-content: center; margin-top: 8px; }
   #map .camps { order: 5; margin-top: 0; }
 }
+.marquee__track li > img.tall { max-height: clamp(60px, 5vw, 76px); }
+.form-status[data-state="ok"] { color: #2f7a3b; }
+.form-status[data-state="error"] { color: #b3261e; }

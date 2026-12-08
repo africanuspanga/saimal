@@ -224,22 +224,25 @@
     Object.keys(map2).forEach(function (id) { var s = document.getElementById(id); if (s) sio.observe(s); });
   }
 
-  /* contact form: compose an email to info@saimal.co.tz */
+  /* contact form: posts to /api/contact, which emails info@saimal.co.tz */
   var form = document.querySelector("#enquiry");
   if (form) {
+    var status = form.querySelector(".form-status");
+    var btn = form.querySelector('button[type="submit"]');
+    var say = function (msg, kind) { if (status) { status.textContent = msg; status.setAttribute("data-state", kind || ""); } };
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var status = form.querySelector(".form-status");
       if (!form.checkValidity()) { form.reportValidity(); return; }
       var d = new FormData(form);
-      var subject = "Project enquiry: " + (d.get("organisation") || d.get("name"));
-      var lines = [["Name", d.get("name")], ["Organisation", d.get("organisation")], ["Email", d.get("email")],
-        ["Phone", d.get("phone")], ["Areas of interest", d.getAll("service").join(", ")]]
-        .filter(function (r) { return r[1]; })
-        .map(function (r) { return r[0] + ": " + r[1]; });
-      var body = lines.concat(["", d.get("message")]).join("\n");
-      window.location.href = "mailto:info@saimal.co.tz?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-      if (status) status.textContent = "Your email app should now open with the message filled in. If it doesn't, write to info@saimal.co.tz directly.";
+      var data = { name: d.get("name"), organisation: d.get("organisation"), email: d.get("email"), phone: d.get("phone"),
+        service: d.getAll("service").join(", "), message: d.get("message"), website: d.get("website") };
+      btn.disabled = true;
+      say("Sending your message...", "busy");
+      fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
+        .then(function (res) { return res.json().catch(function () { return {}; }).then(function (out) { if (!res.ok || !out.ok) throw new Error(out.error || "send failed"); }); })
+        .then(function () { form.reset(); say("Thank you. Your message has reached our team and we will get back to you shortly.", "ok"); })
+        .catch(function () { say("Sorry, your message could not be sent. Please email info@saimal.co.tz or call +255 785 670 976.", "error"); })
+        .then(function () { btn.disabled = false; });
     });
   }
 

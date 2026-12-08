@@ -1,0 +1,9 @@
+{
+  "name": "saimal-website",
+  "private": true,
+  "description": "SAIMAL Communications static website plus the contact form function (api/contact.js).",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}
